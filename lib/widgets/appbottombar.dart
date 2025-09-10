@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:safarispot/pages/landingPage.dart';
 import 'package:safarispot/pages/explorepage.dart';
+import 'package:safarispot/pages/landingPage.dart';
+import 'package:safarispot/screens/explorescreen.dart';
 import 'package:safarispot/pages/pinspage.dart';
 import 'package:safarispot/pages/likedpage.dart';
 import 'package:safarispot/pages/profilepage.dart';
@@ -23,7 +24,7 @@ class AppBottomBar extends StatelessWidget {
         nextPage = const PinsPage();
         break;
       case 3:
-        nextPage = const LikedPage();
+        nextPage = LikedPage();
         break;
       case 4:
         nextPage = const ProfilePage();

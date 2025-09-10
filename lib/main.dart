@@ -1,44 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:safarispot/pages/loginpage.dart';
+import 'package:safarispot/pages/profilepage.dart';
+import 'package:safarispot/pages/reset_password_page.dart';
 import 'package:safarispot/pages/splashpage.dart';
-import 'providers/safari_provider.dart';
-import 'pages/explorepage.dart';
-import 'pages/likedpage.dart';
+import 'package:safarispot/pages/explorepage.dart';
+import 'package:safarispot/pages/likedpage.dart';
+import 'package:safarispot/providers/liked_provider.dart';
+import 'package:safarispot/screens/loginscreen.dart';
+import 'package:safarispot/screens/registerscreen.dart';
 
-
+void main() {
+  runApp(const SafariSpotApp());
+}
 
 class SafariSpotApp extends StatelessWidget {
   const SafariSpotApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Safari Spot',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primaryColor: const Color.fromRGBO(49, 114, 82, 1),
+    return ChangeNotifierProvider(
+      create: (_) => LikedProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Safari Spot',
+        theme: ThemeData(primarySwatch: Colors.green),
+        initialRoute: '/splash',
+        routes: {
+          '/splash': (_) => const SplashPage(),
+          '/login': (_) => const LoginPage(),
+          '/register': (_) => const RegisterScreen(),
+          '/explore': (_) => const ExplorePage(),
+          '/liked': (_) => const LikedPage(),
+          '/profile': (_) => const ProfilePage(),
+          '/reset-password': (_) => const RestePasswordPage(),
+        },
       ),
-      home: const SplashPage(),
     );
   }
-
-}
-
-class UserModel {
-  final String username;
-  final String email;
-
-  UserModel({required this.username, required this.email});
-}
-
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: const ExplorePage(),
-    );
-  }
-
 }

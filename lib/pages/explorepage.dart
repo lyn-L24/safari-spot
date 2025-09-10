@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/safaries.dart';
-import '../providers/safari_provider.dart';
-import 'detailspage.dart';
+import 'package:safarispot/providers/liked_provider.dart';
+import 'package:safarispot/utility/constants/constant.dart';
+// import 'package:safarispot/widgets/map_card.dart';
+import 'package:safarispot/widgets/mapcard.dart';
 
-class ExplorePage extends StatelessWidget {
+class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
 
   @override
+  State<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends State<ExplorePage> {
+  String query = "";
+
+  @override
   Widget build(BuildContext context) {
-    final safariProvider = Provider.of<SafariProvider>(context);
+    final likedProvider = Provider.of<LikedProvider>(context);
+
+    // Filter safari list by search query
+    final filteredSafaris = safariLocations
+        .where((safari) =>
+            safari['title'].toLowerCase().contains(query.toLowerCase()))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -21,103 +35,64 @@ class ExplorePage extends StatelessWidget {
               Navigator.pushNamed(context, '/liked');
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () {
+              Navigator.pushNamed(context, '/profile');
+            },
+          ),
         ],
       ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-          childAspectRatio: 0.8,
-        ),
-        itemCount: safaries.length,
-        itemBuilder: (context, index) {
-          final safari = safaries[index];
-          final isLiked = safariProvider.isLiked(safari);
-          final isAlerted = safariProvider.isAlerted(safari);
-
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DetailsPage(safari: safari),
+      body: Column(
+        children: [
+          // 🔍 Search bar
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Search safaris...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              );
-            },
-            child: Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
               ),
-              clipBehavior: Clip.antiAlias,
-              elevation: 4,
-              child: Stack(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Image.asset(
-                          safari.imageAsset,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          safari.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(
-                          safari.location,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Column(
-                      children: [
-                        IconButton(
-                          icon: Icon(
-                            isLiked ? Icons.favorite : Icons.favorite_border,
-                            color: isLiked ? Colors.red : Colors.white,
-                          ),
-                          onPressed: () {
-                            safariProvider.toggleLike(safari);
-                          },
-                        ),
-                        IconButton(
-                          icon: Icon(
-                            Icons.warning,
-                            color: isAlerted ? Colors.orange : Colors.white,
-                          ),
-                          onPressed: () {
-                            safariProvider.sendAlert(safari);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text('Alert sent and safari added to liked list')),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              onChanged: (value) {
+                setState(() {
+                  query = value;
+                });
+              },
             ),
-          );
-        },
+          ),
+          // Safari list
+          Expanded(
+            child: filteredSafaris.isEmpty
+                ? const Center(child: Text("No safaris found"))
+                : ListView.builder(
+                    itemCount: filteredSafaris.length,
+                    itemBuilder: (context, index) {
+                      final safari = filteredSafaris[index];
+                      final isLiked = likedProvider.isLiked(safari);
+
+                      return MapCard(
+                        location: safari['coords'],
+                        title: safari['title'],
+                        isFavorite: isLiked,
+                        onFavoriteTap: () {
+                          likedProvider.toggleLike(safari);
+                        },
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                  'You tapped on ${safari['title']} safari!'),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

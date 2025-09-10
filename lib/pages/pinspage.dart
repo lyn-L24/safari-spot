@@ -1,55 +1,80 @@
-import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:safarispot/utility/constants/constant.dart';
-import 'package:safarispot/widgets/mainlayout.dart';
+import 'package:flutter/material.dart'; 
 
 class PinsPage extends StatefulWidget {
   const PinsPage({super.key});
 
   @override
-  State<PinsPage> createState() => PinsPageState();
+  State<PinsPage> createState() => _PinsPageState();
 }
 
-class PinsPageState extends State<PinsPage> {
-  File? _selectedImage;
-  final picker = ImagePicker();
+class _PinsPageState extends State<PinsPage> {
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: SizedBox(
+        child: Text("Pins Page"),
+      ),
+    );
+  }
+}
+/*
+class LoginPage extends StatefulWidget {
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
 
-  Future<void> pickImage() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _selectedImage = File(pickedFile.path);
-      });
+class _LoginPageState extends State<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  String email = '', password = '';
+  bool loading = false;
+
+  void login() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => loading = true);
+
+    final res = await ApiService.login(email, password);
+
+    if (res.containsKey('token')) {
+      await StorageService.saveUser(res['token'], res['user']);
+      Navigator.pushReplacementNamed(context, '/explore');
+    } else {
+      final error = res['errors'] ?? res['message'];
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
     }
+
+    setState(() => loading = false);
   }
 
- 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:Color.fromARGB(255, 45, 97, 47),
+      appBar: AppBar(title: Text("Login")),
       body: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: [
-            _selectedImage != null
-                ? Image.file(_selectedImage!, height: 100)
-                : Container(
-                    height: 200,
-                    width: double.infinity,
-                    color: Colors.grey[300],
-                    child: const Center(child: Text("No Image Selected")),
-                  ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: pickImage,
-              icon: const Icon(Icons.upload),
-              label: const Text("Upload Animal Picture"),
+        padding: EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Email'),
+                onChanged: (v) => email = v,
+                validator: (v) => v!.isEmpty ? "Enter email" : null,
               ),
-          ],
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Password'),
+                obscureText: true,
+                onChanged: (v) => password = v,
+                validator: (v) => v!.length < 8 ? "Min 8 characters" : null,
+              ),
+              SizedBox(height: 20),
+              loading
+                  ? CircularProgressIndicator()
+                  : ElevatedButton(onPressed: login, child: Text("Login")),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+*/

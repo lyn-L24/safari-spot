@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:safarispot/models/safari_items.dart';
 import 'package:safarispot/models/safaries.dart';
 import 'package:safarispot/utility/constants/constant.dart' as constants;
 
@@ -11,7 +12,7 @@ class AppListView extends StatelessWidget {
       scrollDirection: Axis.vertical,
       itemCount: constants.safariItems.length,
       itemBuilder: (context, index) {
-        SafariModel currentMount = constants.safariItems[index];
+        SafariItem currentSafari = constants.safariItems[index];
         return Container(
           alignment: Alignment.bottomLeft,
           padding: const EdgeInsets.all(20),
@@ -20,7 +21,7 @@ class AppListView extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
             image: DecorationImage(
-              image: AssetImage(currentMount.path), // ✅ fixed
+              image: AssetImage(currentSafari.image), // ✅ fixed
               fit: BoxFit.cover,
             ),
           ),
@@ -29,7 +30,7 @@ class AppListView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                currentMount.name,
+                currentSafari.name,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -37,7 +38,7 @@ class AppListView extends StatelessWidget {
                 ),
               ),
               Text(
-                currentMount.location,
+                currentSafari.coords.toString(),
                 style: const TextStyle(color: Colors.white),
               ),
             ],

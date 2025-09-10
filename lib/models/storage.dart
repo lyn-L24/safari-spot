@@ -1,5 +1,3 @@
-
-
 class LikedItem {
   final String name;
   final String imagePath;
