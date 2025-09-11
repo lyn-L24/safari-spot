@@ -26,8 +26,10 @@ class _ExplorePageState extends State<ExplorePage> {
         .toList();
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Explore Safaris'),
+        backgroundColor: Colors.white,
+        title: const Text('Discover'),
         actions: [
           IconButton(
             icon: const Icon(Icons.favorite),
@@ -69,6 +71,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 ? const Center(child: Text("No safaris found"))
                 : ListView.builder(
                     itemCount: filteredSafaris.length,
+                    scrollDirection: Axis.vertical,
                     itemBuilder: (context, index) {
                       final safari = filteredSafaris[index];
                       final isLiked = likedProvider.isLiked(safari);

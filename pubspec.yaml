@@ -43,6 +43,8 @@ dependencies:
   latlong2: ^0.9.1
   provider: ^6.0.5
   geolocator: ^14.0.2
+  html: ^0.15.1
+  universal_html: ^2.0.4
   # firebase_core: ^2.16.0
   # firebase_auth: ^4.10.0
   cloud_firestore: ^4.0.0

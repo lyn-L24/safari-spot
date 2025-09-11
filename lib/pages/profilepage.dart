@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -11,100 +11,155 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // final user = FirebaseAuth.instance.currentUser;
   final _nameController = TextEditingController();
   File? _newPhoto;
+  String? _username;
+  DateTime? _lastChanged;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  // ✅ Load saved profile from SharedPreferences
+  Future<void> _loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _username = prefs.getString('username');
+      _lastChanged = prefs.getString('lastChanged') != null
+          ? DateTime.tryParse(prefs.getString('lastChanged')!)
+          : null;
+      final photoPath = prefs.getString('photoPath');
+      if (photoPath != null && File(photoPath).existsSync()) {
+        _newPhoto = File(photoPath);
+      }
+      _nameController.text = _username ?? '';
+    });
+  }
+
+  // ✅ Pick new profile picture
   Future<void> _pickImage() async {
-    final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+    final pickedFile =
+        await ImagePicker().pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       setState(() {
         _newPhoto = File(pickedFile.path);
       });
+
+      // Save photo path
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('photoPath', pickedFile.path);
     }
   }
-/*
+
+  // ✅ Save username + last changed date
   Future<void> _updateProfile() async {
     if (_nameController.text.isNotEmpty) {
-      await user!.updateDisplayName(_nameController.text);
-    }
-    if (_newPhoto != null) {
-      // TODO: Upload image to Firebase Storage & update user photoURL
-      // For now, this is only local preview
-    }
-    await user!.reload();
-    setState(() {}); // Refresh UI
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile updated successfully')),
-    );
-  }
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _username = _nameController.text;
+        _lastChanged = DateTime.now();
+      });
 
-  Future<void> _signOut() async {
-    await FirebaseAuth.instance.signOut();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Signed out successfully')),
-    );
-  }
+      await prefs.setString('username', _username!);
+      await prefs.setString('lastChanged', _lastChanged!.toIso8601String());
 
-  */
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // if (user == null) {
-    //   return const Scaffold(
-    //     body: Center(child: Text('No user signed in')),
-    //   );
-    // }
-
-    // _nameController.text = user!.displayName ?? '';
-
     return Scaffold(
-      appBar: AppBar(title: const Text('My Profile')),
+      backgroundColor: Colors.white, // ✅ white background
+      appBar: AppBar(
+        leading:Icon(Icons.pets) ,
+        title: const Text('My Profile'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
+            // ✅ Profile Picture
             GestureDetector(
               onTap: _pickImage,
               child: CircleAvatar(
-                radius: 50,
-                backgroundImage:/* _newPhoto != null
+                radius: 55,
+                backgroundColor: Colors.grey[300],
+                backgroundImage: _newPhoto != null
                     ? FileImage(_newPhoto!)
-                    : (user.photoURL != null
-                        ? NetworkImage(user!.photoURL!)
-                        :  */const AssetImage('assets/default_avatar.png')) ,
-                // child: const Align(
-                //   alignment: Alignment.bottomRight,
-                //   child: CircleAvatar(
-                //     radius: 15,
-                //     backgroundColor: Colors.white,
-                //     child: Icon(Icons.edit, size: 18),
-                //   ),
-                // ),
+                    : const AssetImage('assets/default_avatar.png')
+                        as ImageProvider,
+                child: const Align(
+                  alignment: Alignment.bottomRight,
+                  child: CircleAvatar(
+                    radius: 18,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.edit, size: 20),
+                  ),
+                ),
               ),
-          //  ),
+            ),
+
             const SizedBox(height: 20),
+
+            // ✅ Username field
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Username'),
+              decoration: const InputDecoration(
+                labelText: 'Username',
+                border: OutlineInputBorder(),
+              ),
             ),
+
             const SizedBox(height: 10),
-            Text(
-             /* user!.email ?? */ 'No email available',
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
-            ),
+
+            // ✅ Show current username & last changed
+            if (_username != null)
+              Column(
+                children: [
+                  Text(
+                    "Current username: $_username",
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  if (_lastChanged != null)
+                    Text(
+                      "Last changed: ${_lastChanged!.toLocal()}",
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
+                ],
+              ),
+
             const SizedBox(height: 30),
+
+            // ✅ Save button
             ElevatedButton.icon(
-              onPressed: (){},// _updateProfile,
+              onPressed: _updateProfile,
               icon: const Icon(Icons.save),
               label: const Text('Update Profile'),
             ),
-            const SizedBox(height: 20),
+
+            const Spacer(),
+
+            // ✅ Sign out button (dummy for now)
             ElevatedButton.icon(
-              onPressed: (){},//_signOut,
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Signed out (demo only)')),
+                );
+              },
               icon: const Icon(Icons.logout),
               label: const Text('Sign Out'),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
             ),
           ],
         ),

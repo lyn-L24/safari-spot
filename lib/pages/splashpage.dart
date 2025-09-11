@@ -39,7 +39,7 @@ class _SplashPageState extends State<SplashPage> {
       //   context,
       //   MaterialPageRoute(builder: (context) => const ExplorePage()),
       // );
-      Navigator.pushReplacementNamed(context, '/explore');
+      Navigator.pushReplacementNamed(context, '/login');
     } else {
       // Navigator.pushReplacement(
       //   context,
